@@ -22,7 +22,8 @@ Other AI agents (Claude, ChatGPT, Grok, etc.) should:
 
 The page keeps a **light** (white) background. Status is color-coded the same way in the three-month overview, calendar chips, detail cards, badges, filter counts, and the legend at the top:
 
-- **Near-black** (`#222222`): 观察 Watching and 考虑 Considering — found, not yet decided. Neutral, not orange.
+- **Near-black** (`#222222`): 观察 Watching — found, not yet decided. Neutral, not orange.
+- **Yellow** (badge `#F2C230` with dark text, amber left bar `#C99700`, light yellow tint): 考虑 Considering. JG asked on 2026-12-08 for 考虑 to be yellow; split from 观察.
 - **Deep green** (`#1E7B3A`): 已报名 Registered and 决定去 Going.
 - **Muted dark red** (`#B03A2E`): 不去 Not going. Not a bright red.
 

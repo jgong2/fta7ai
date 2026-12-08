@@ -1,8 +1,8 @@
 {
   "title": "FTA Event Radar · 活动雷达",
   "timezone": "Asia/Shanghai",
-  "updated": "2026-11-24T18:28:05+08:00",
-  "note": "FTA 关注的外部活动追踪（不是 FTA 主办的会议列表）。只收录已核实日期的活动。日期均为包含起止日。状态：watching 观察 / considering 考虑 / registered 已报名 / going 决定去 / not_going 不去。资料截至 2026-11-24（北京时间）。深圳市机器人协会「两周一链」2027 年 1 月场次尚未公布，故未列入。",
+  "updated": "2026-12-08T21:05:00+08:00",
+  "note": "FTA 关注的外部活动追踪（不是 FTA 主办的会议列表）。只收录已核实日期的活动。日期均为包含起止日。状态：watching 观察 / considering 考虑 / registered 已报名 / going 决定去 / not_going 不去。资料截至 2026-12-08（北京时间）。深圳市机器人协会「两周一链」2027 年 1 月场次尚未公布，故未列入。",
   "events": [
     {
       "id": "gbwico-2027",
@@ -320,6 +320,66 @@
       "official_url": "https://deltaandbay.com/",
       "source": "f13",
       "updated": "2026-11-17"
+    },
+    {
+      "id": "pickleball-neon-pattaya-2026-12-28",
+      "name": "匹克球 Pickleball Neon",
+      "name_en": "Pickleball Neon",
+      "start": "2026-12-28",
+      "end": "2026-12-28",
+      "city": "芭提雅",
+      "city_en": "Pattaya",
+      "venue": "Pickleball Neon（K-Stadium / Soi Buakhao 215/2）",
+      "type": "运动",
+      "type_en": "sports",
+      "status": "considering",
+      "status_zh": "考虑",
+      "cost": "开放打 ฿150/人；球拍可租。",
+      "deadlines": [],
+      "why": "12/28 17:00–18:30（泰国时间，UTC+7）。JG 2026-12-08 列为考虑，一定要去试。开放打 ฿150/人，球拍可租，评分 5.0。距 March Hotel 步行 5–7 分钟。电话 +66 94 998 1414。",
+      "official_url": "https://www.google.com/maps/search/?api=1&query=Pickleball+Neon+Pattaya",
+      "source": "Frankie (Grok Bot), on behalf of JG",
+      "updated": "2026-12-08"
+    },
+    {
+      "id": "eagle-gym-muay-thai-pattaya-2026-12-29",
+      "name": "泰拳 Eagle Gym Muay Thai",
+      "name_en": "Eagle Gym Muay Thai",
+      "start": "2026-12-29",
+      "end": "2026-12-29",
+      "city": "芭提雅",
+      "city_en": "Pattaya",
+      "venue": "Eagle Gym（North Pattaya Rd Soi 7，171/10 Moo 6）",
+      "type": "运动",
+      "type_en": "sports",
+      "status": "considering",
+      "status_zh": "考虑",
+      "cost": "单节 ฿350 / 日卡 ฿600。",
+      "deadlines": [],
+      "why": "12/29（周二）16:00–17:30（泰国时间，UTC+7）。JG 2026-12-08 列为考虑。新手和游客都可以参加，评分 4.9。距 March Hotel 开车约 5 分钟。周三休息。",
+      "official_url": "https://www.google.com/maps/search/?api=1&query=Eagle+Gym+171%2F10+Soi+Pattaya+Nuea+7",
+      "source": "Frankie (Grok Bot), on behalf of JG",
+      "updated": "2026-12-08"
+    },
+    {
+      "id": "siam-bayshore-tennis-pattaya-2026-12-30",
+      "name": "网球 Siam Bayshore Tennis",
+      "name_en": "Siam Bayshore Tennis",
+      "start": "2026-12-30",
+      "end": "2026-12-30",
+      "city": "芭提雅",
+      "city_en": "Pattaya",
+      "venue": "Siam Bayshore（559 Beach Rd，近 Walking Street）",
+      "type": "运动",
+      "type_en": "sports",
+      "status": "considering",
+      "status_zh": "考虑",
+      "cost": "外来客人 ฿300/场地/小时；球拍 ฿150/小时。",
+      "deadlines": [],
+      "why": "12/30（周三）09:00–10:30（泰国时间，UTC+7）。JG 2026-12-08 列为考虑。只开白天 07:00–18:00。距 March Hotel 开车约 8–10 分钟。订场 +66 38 428 679。",
+      "official_url": "https://www.google.com/maps/search/?api=1&query=Siam+Bayshore+Pattaya",
+      "source": "Frankie (Grok Bot), on behalf of JG",
+      "updated": "2026-12-08"
     }
   ]
 }
