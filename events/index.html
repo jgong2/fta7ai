@@ -281,6 +281,52 @@ details[open] > summary > .chev::before{content:"▾"}
   .more-block{margin-top:24px}
   .more-body{padding:0 12px 12px}
 }
+
+/* ===== Calendar as main element, 60/40 split, list as a wheel (2026-12-09c) ===== */
+.top-area.wrap{max-width:1600px}
+.split-list-col{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.split-list{flex:1 1 auto;min-width:0}
+.list-slider{display:none}
+.cal-chips{display:flex;flex-direction:column;gap:3px;width:100%;min-width:0}
+.cal-chip{display:block;width:100%;box-sizing:border-box;font-size:12.5px;line-height:1.35;font-weight:600;padding:2px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--status-open);border-left:3px solid var(--status-open)}
+.cal-chip.considering{color:var(--status-consider-ink);background:var(--status-consider-bg);border-left-color:var(--status-consider-bar);box-shadow:inset 0 0 0 1px var(--status-consider-border)}
+.cal-chip.registered,.cal-chip.going{background:var(--status-go);border-left-color:var(--status-go)}
+.cal-chip.not_going{background:var(--status-no);border-left-color:var(--status-no)}
+.cal-chip.watching{background:var(--status-open);border-left-color:var(--status-open)}
+.cal-more{font-size:11.5px;font-weight:700;color:var(--ink-2);padding-left:4px;line-height:1.2}
+.cal-panel{touch-action:pan-y}
+.cal-nav h2{font-size:22px}
+.cal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin-top:10px}
+.cal-foot .cal-today-btn{margin:0}
+.cal-foot .cal-hint{margin:0}
+@media(min-width:900px){
+  .split{grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:20px;align-items:start}
+  .split-cal{position:sticky;top:calc(var(--hdr-h, 85px) + 12px)}
+  .split-cal .cal{gap:5px}
+  .split-cal .cal .wd{font-size:13px;padding:6px 0}
+  .split-cal .cal .cell{aspect-ratio:auto;min-height:124px;padding:6px 5px 5px;align-items:stretch;justify-content:flex-start;gap:4px}
+  .split-cal .cal-chip{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;padding:2px 5px;overflow-wrap:anywhere}
+  .split-cal .cal .cell .num{font-size:14px;align-self:flex-start;padding-left:2px}
+  .split-list-col{position:sticky;top:calc(var(--hdr-h, 85px) + 12px);height:calc(100vh - var(--hdr-h, 85px) - 24px);height:calc(100dvh - var(--hdr-h, 85px) - 24px)}
+  .split-list{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 8px 3px;scrollbar-width:none}
+  .split-list::-webkit-scrollbar{display:none}
+  .split-list:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
+  /* Slim vertical scroll slider on the list's right edge (desktop only). */
+  .split-list-col{grid-template-columns:minmax(0,1fr) 10px}
+  .list-slider{display:block;width:10px;height:100%;margin:0;padding:0;cursor:pointer;writing-mode:vertical-lr;direction:rtl;accent-color:var(--accent);background:transparent}
+  .list-slider::-webkit-slider-runnable-track{width:6px;border-radius:999px;background:#E7EAE0}
+  .list-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:10px;height:64px;border-radius:999px;background:#B9BFAA;border:1px solid #9AA08F;margin-left:-2px}
+  .list-slider::-moz-range-track{width:6px;border-radius:999px;background:#E7EAE0}
+  .list-slider::-moz-range-thumb{width:10px;height:64px;border-radius:999px;background:#B9BFAA;border:1px solid #9AA08F}
+  .list-slider[hidden]{display:none}
+}
+@media(max-width:899px){
+  .split-cal .cal .cell{aspect-ratio:auto;min-height:92px;padding:3px 2px;align-items:stretch;gap:2px}
+  .split-cal .cal .cell .num{align-self:flex-start;padding-left:2px;font-size:12px}
+  .cal-chip{font-size:9.5px;line-height:1.25;padding:1px 2px;border-left-width:2px;border-radius:3px;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word;word-break:normal}
+  .cal-more{font-size:9.5px;padding-left:2px}
+  .cal-nav h2{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -1409,18 +1455,23 @@ details[open] > summary > .chev::before{content:"▾"}
             '<button type="button" data-cal-step="1" aria-label="下个月 Next month">›</button>'+
           '</div>'+
           compactGrid(calMonth, filtered)+
-          '<button type="button" class="cal-today-btn" data-cal-today>回到今天 · Today</button>'+
-          '<p class="cal-hint">点某一天 → 右侧定位当天条目<br>Click a day to find it in the list</p>'+
+          '<div class="cal-foot"><button type="button" class="cal-today-btn" data-cal-today>回到今天 · Today</button>'+
+          '<p class="cal-hint">‹ › 或左右滑动翻月份 · 点某一天定位条目<br>Flip months with ‹ › or swipe · click a day to find it in the list</p></div>'+
         '</div>'+
       '</aside>'+
-      '<div class="split-list">'+
+      '<div class="split-list-col">'+
+      '<div class="split-list" id="split-list" tabindex="0" aria-label="活动条目列表 Event list">'+
         '<div class="list-head"><h2>今天及以后 · Today &amp; upcoming</h2><span class="n">'+upcoming.length+' 场</span>'+
           '<span class="asof">今天 Today '+escapeHtml(TODAY)+'（北京时间）</span></div>'+
         listHtml + pastHtml +
       '</div>'+
+      '<input type="range" class="list-slider" id="list-slider" min="0" max="1000" value="0" step="1" aria-label="滚动列表 Scroll the list" orient="vertical">'+
+      '</div>'+
     '</div>';
     $("radar").innerHTML = html;
     applyDaySelection();
+    restoreListScroll();
+    syncListSlider();
   }
 
   function sortedDays(ev){
@@ -1455,20 +1506,23 @@ details[open] > summary > .chev::before{content:"▾"}
         (byDay[d]=byDay[d]||[]).push(ev);
       });
     });
+    var narrow = isNarrow();
     var cells=WEEKDAYS.map(function(w){
-      return '<div class="wd" title="'+escapeHtml(w)+'">'+escapeHtml(w.split(" ")[0])+'</div>';
+      return '<div class="wd" title="'+escapeHtml(w)+'">'+escapeHtml(narrow ? w.split(" ")[0] : w)+'</div>';
     }).join("");
     for(var i=0;i<startPad;i++) cells+='<div class="cell empty"></div>';
     for(var day=1;day<=daysIn;day++){
       var ds=ym+"-"+pad(day);
       var dayEvs=byDay[ds]||[];
       var cls="cell cal-day"+(ds===TODAY?" today":"")+(ds<TODAY?" past-day":"");
-      var dots=dayEvs.map(function(ev){
-        return '<span class="dot '+escapeHtml(ev.status||"watching")+'"></span>';
+      var limit=chipLimit();
+      var chips=dayEvs.slice(0,limit).map(function(ev){
+        return '<span class="cal-chip '+escapeHtml(ev.status||"watching")+'" title="'+escapeHtml(ev.name)+'">'+escapeHtml(ev.name)+'</span>';
       }).join("");
+      if(dayEvs.length>limit) chips+='<span class="cal-more">+'+(dayEvs.length-limit)+'</span>';
       var label=ds+(dayEvs.length ? "："+dayEvs.map(function(ev){return ev.name;}).join("、") : "");
       cells+='<div class="'+cls+'" data-day="'+ds+'" role="button" tabindex="0" aria-label="'+escapeHtml(label)+'" title="'+escapeHtml(label)+'">'+
-        '<div class="num">'+day+'</div>'+(dots?'<div class="dots">'+dots+'</div>':'')+'</div>';
+        '<div class="num">'+day+'</div>'+(chips?'<div class="cal-chips">'+chips+'</div>':'')+'</div>';
     }
     return '<div class="cal compact-cal">'+cells+'</div>';
   }
@@ -1533,7 +1587,62 @@ details[open] > summary > .chev::before{content:"▾"}
     if(!cards.length) return;
     // Prefer an upcoming card when the day has both.
     var target = cards.filter(function(c){ return !c.closest("details.past-block"); })[0] || cards[0];
-    target.scrollIntoView({behavior: prefersReducedMotion()?"auto":"smooth", block:"center"});
+    scrollCardIntoView(target, "center");
+  }
+
+  function isNarrow(){
+    return !!(window.matchMedia && window.matchMedia("(max-width: 899px)").matches);
+  }
+  // Desktop cells are wide enough for 3 chips; phone cells show 2, then "+N".
+  function chipLimit(){
+    return isNarrow() ? 2 : 3;
+  }
+  function headerHeight(){
+    var h=document.querySelector("header");
+    return h ? Math.round(h.getBoundingClientRect().height) : 85;
+  }
+  function setHeaderVar(){
+    document.documentElement.style.setProperty("--hdr-h", headerHeight()+"px");
+  }
+  var savedListScroll = 0;
+  function rememberListScroll(){
+    var l=$("split-list");
+    if(l) savedListScroll = l.scrollTop;
+  }
+  function restoreListScroll(){
+    var l=$("split-list");
+    if(l && savedListScroll) l.scrollTop = savedListScroll;
+  }
+  function listScrollable(l){
+    return !!l && l.scrollHeight > l.clientHeight + 2 && getComputedStyle(l).overflowY === "auto";
+  }
+  function syncListSlider(){
+    var l=$("split-list"), sl=$("list-slider");
+    if(!l || !sl) return;
+    if(!listScrollable(l)){ sl.hidden = true; return; }
+    sl.hidden = false;
+    var max = l.scrollHeight - l.clientHeight;
+    sl.value = String(Math.round(1000 * l.scrollTop / max));
+  }
+  // Scroll the list column (desktop wheel) or the page (phones) so the card is visible below the sticky header.
+  function scrollCardIntoView(card, block){
+    if(!card) return;
+    var l = card.closest ? card.closest(".split-list") : null;
+    var reduce = prefersReducedMotion();
+    if(listScrollable(l)){
+      var lr = l.getBoundingClientRect(), cr = card.getBoundingClientRect();
+      var delta = (cr.top - lr.top) - 10;
+      if(block === "center") delta = (cr.top - lr.top) - (l.clientHeight - cr.height)/2;
+      l.scrollTo({top: l.scrollTop + delta, behavior: reduce?"auto":"smooth"});
+      return;
+    }
+    var top = card.getBoundingClientRect().top + window.scrollY - headerHeight() - 16;
+    window.scrollTo({top: Math.max(0, top), behavior: reduce?"auto":"smooth"});
+  }
+  function flipMonth(step){
+    rememberListScroll();
+    calMonth = shiftMonth(calMonth || TODAY.slice(0,7), step);
+    render(lastData);
   }
 
   function findCard(id){
@@ -1567,8 +1676,7 @@ details[open] > summary > .chev::before{content:"▾"}
     card.classList.remove("flash");
     void card.offsetWidth;
     card.classList.add("flash");
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card.scrollIntoView({behavior: reduce?"auto":"smooth", block:"start"});
+    scrollCardIntoView(card, "start");
   }
 
   function setAllFolds(open){
@@ -1590,18 +1698,57 @@ details[open] > summary > .chev::before{content:"▾"}
     lastData = data;
     document.body.classList.add("js-on");
     render(data);
-    $("filter-status").addEventListener("change", function(){render(data);});
-    $("sort-date").addEventListener("change", function(){render(data);});
+    setHeaderVar();
+    $("filter-status").addEventListener("change", function(){rememberListScroll(); render(data);});
+    $("sort-date").addEventListener("change", function(){rememberListScroll(); render(data);});
+
+    // List wheel: keep the edge slider in sync, and remember the position across re-renders.
+    $("radar").addEventListener("scroll", function(e){
+      if(e.target && e.target.id==="split-list"){ savedListScroll = e.target.scrollTop; syncListSlider(); }
+    }, true);
+    $("radar").addEventListener("input", function(e){
+      if(!e.target || e.target.id!=="list-slider") return;
+      var l=$("split-list");
+      if(!l) return;
+      var max=l.scrollHeight-l.clientHeight;
+      l.scrollTop = max * (parseInt(e.target.value,10)||0) / 1000;
+    });
+    // Past block / card folding changes the list height.
+    $("radar").addEventListener("toggle", function(){ setTimeout(syncListSlider, 0); }, true);
+
+    // Touch devices: swipe left/right on the calendar to flip months.
+    var swipe = null;
+    $("radar").addEventListener("touchstart", function(e){
+      var panel = e.target && e.target.closest ? e.target.closest(".cal-panel") : null;
+      if(!panel || !e.touches || e.touches.length!==1){ swipe=null; return; }
+      swipe = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+    }, {passive:true});
+    $("radar").addEventListener("touchend", function(e){
+      if(!swipe || !e.changedTouches || !e.changedTouches.length){ swipe=null; return; }
+      var dx=e.changedTouches[0].clientX - swipe.x, dy=e.changedTouches[0].clientY - swipe.y;
+      var dt=Date.now()-swipe.t;
+      swipe=null;
+      if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)*1.5 || dt > 800) return;
+      flipMonth(dx < 0 ? 1 : -1);   // swipe left → next month, swipe right → previous month
+    }, {passive:true});
+
+    var narrowBefore = isNarrow();
+    window.addEventListener("resize", function(){
+      setHeaderVar();
+      syncListSlider();
+      var n=isNarrow();
+      if(n!==narrowBefore){ narrowBefore=n; rememberListScroll(); render(lastData); }
+    });
     $("radar").addEventListener("click", function(e){
       var t = e.target;
       if(!t || !t.closest) return;
       var step = t.closest("[data-cal-step]");
       if(step){
-        calMonth = shiftMonth(calMonth || TODAY.slice(0,7), parseInt(step.getAttribute("data-cal-step"),10) || 0);
-        render(lastData);
+        flipMonth(parseInt(step.getAttribute("data-cal-step"),10) || 0);
         return;
       }
       if(t.closest("[data-cal-today]")){
+        rememberListScroll();
         calMonth = TODAY.slice(0,7);
         render(lastData);
         return;

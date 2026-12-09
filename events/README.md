@@ -58,6 +58,15 @@ JG said the list must not sit at the bottom, so the page order is now:
 
 Overview items still link to `#<event-id>` cards in the split list above (they scroll up to the card and open it, including cards inside Past). Also fixed: a stray nested `<li><li>` in the static December overview and the matching missing `<li>` before the 12/28 Pickleball Neon item (markup only, no data change).
 
+### Calendar as the main element, list as a wheel (2026-12-09c)
+
+JG 2026-12-09 09:10: the calendar was too small and should be the main element (at least 60% of the width), readable on its own; the list on the right (~40%) should scroll like a wheel; one page = one month.
+
+- **Desktop (≥900px): 62% calendar / 38% list** (measured 61% / 37% of the split at 1280px). The top area (`.top-area.wrap`) may grow to 1600px wide on large screens.
+- **Day cells show event-name chips** in the status colors (观察 near-black, 考虑 yellow, 已报名/决定去 green, 不去 red) instead of dots. Desktop: up to 3 chips per day, each up to 2 lines, then ellipsis. Phones: up to 2 chips per day, up to 3 short lines, then "+N". The "★ 必去" prefix stays in the chip text.
+- **One month per page**: `‹ ›` flip months, **回到今天 · Today** returns to the current month, and on touch devices swiping left/right on the calendar flips to the next/previous month (vertical swipes still scroll the page). Opens on the current month with today outlined.
+- **The list is a wheel**: on desktop the right column is its own vertical scroll area, fixed to the viewport height (`100dvh − header − 24px`), with a slim vertical slider on its right edge that follows and controls the scroll. It stays rotated from today, with 已过去 · Past collapsed at the end; its scroll position is kept when the month is flipped. Clicking a day highlights that day's cards and scrolls the list (not the page) to them. On phones the list sits below the calendar and scrolls with the page.
+
 ## How to add or update an event
 
 1. Edit `events.json` only after you have a verified `start` (and `end`) date from a source (official page, organizer email, or a teammate's researched note that cites a source).
