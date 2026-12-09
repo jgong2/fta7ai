@@ -33,7 +33,18 @@ Items also have a left color bar and a lightly tinted border. Upcoming deadlines
 
 The top of the page is a **三个月总览** (three-month view): the current calendar month in Asia/Shanghai plus the next two, computed in the browser from today's date. Each month lists a one-line summary (date, name, city, status, short why). Clicking a summary expands that event's detail card and its month group below, then scrolls to it and briefly highlights it. An event that spans months appears in each month it touches.
 
-Month blocks in the overview, month groups in the detail section, and each event card can be folded independently (▸ / ▾). The **全部展开** / **全部折叠** buttons open or close the detail month groups and event cards; **全部折叠** leaves the three-month overview months open so the visibility layer stays on screen. Overview months can still be folded individually. Fold state is remembered in `localStorage` (`fta-event-radar-folds-v1`) when available. The no-script fallback embeds the same three-month summaries (frozen at the last commit's "today") and uses `<details>` so items still fold.
+Month blocks in the overview and each event card can be folded independently (▸ / ▾). The **全部展开** / **全部折叠** buttons open or close the detail month groups and event cards; **全部折叠** leaves the three-month overview months open so the visibility layer stays on screen. Overview months can still be folded individually. Fold state is remembered in `localStorage` (`fta-event-radar-folds-v1`) when available. The no-script fallback embeds the same three-month summaries (frozen at the last commit's "today") and uses `<details>` so items still fold.
+
+## Split view: calendar left, list right (2026-12-09)
+
+Below the toolbar, status counts and deadlines, the detail area is a **split view** (JG asked for this on 2026-12-09):
+
+- **Left: one compact calendar**, about 350px wide, horizontally compressed. Events show as small status-colored dots (names are in the day's tooltip). `‹ ›` change the month; **回到今天 · Today** returns to the current month. The calendar opens on the **current month** with **today** outlined in blue. On desktop (≥900px) the calendar is sticky while the list scrolls.
+- **Right: one line-item list** of the same event cards as before (same ids, badges, colors, folding). The list **rotates with time**: it starts at today, so events from today on come first (ordered by their next session on/after today). Events whose last day is before today go into a collapsed **已过去 · Past** `<details>` block at the end of the list. "Today" is the viewer's date in Asia/Shanghai, computed in the browser on load.
+- **Clicking a day** in the calendar selects it and scrolls to / highlights that day's cards on the right (opening the Past block if they are there). Clicking an overview item still jumps to its card.
+- **Below 900px** (phones) the two stack: calendar first, list second, both full width.
+- The **排序 Sort** control still applies: ascending (default) keeps today-first; descending reverses the order inside the upcoming list and inside the Past block, but Past always stays at the end.
+- The three-month overview above and the no-script `#events-plain` list are unchanged in content and stay chronological.
 
 ## How to add or update an event
 

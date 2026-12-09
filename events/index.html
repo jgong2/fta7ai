@@ -213,6 +213,51 @@ details[open] > summary > .chev::before{content:"▾"}
   .overview h2{font-size:20px}
   .overview .overview-sub{font-size:13.5px}
 }
+
+/* ===== Split view (2026-12-09): calendar left, line-item list right ===== */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start;margin-top:4px}
+.split-cal,.split-list{min-width:0}
+.cal-panel{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 12px 14px}
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-nav h2{flex:1;text-align:center;font-size:16px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
+.cal-nav button{font:inherit;font-size:20px;line-height:1;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;width:34px;height:32px;cursor:pointer;flex:0 0 auto}
+.cal-nav button:hover{border-color:var(--soon);background:var(--soon-bg)}
+.cal-nav button:focus-visible,.cal-day:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
+.cal-today-btn{display:block;margin:10px auto 0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--band);border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer}
+.cal-today-btn:hover{border-color:var(--soon);color:var(--ink)}
+.cal-hint{margin-top:8px;font-size:12px;color:var(--ink-2);text-align:center}
+.split-cal .cal{gap:3px;margin-bottom:0}
+.split-cal .cal .wd{font-size:11px;padding:4px 0}
+.split-cal .cal .cell{min-height:0;aspect-ratio:1/1;padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:12.5px}
+.cal-day{cursor:pointer}
+.cal-day:hover{background:var(--band)}
+.cal .cell.past-day .num{color:#9AA08F;font-weight:600}
+.cal .cell.selected{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .cell.today .num{color:var(--soon)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--status-open);flex:0 0 auto}
+.dot.considering{background:var(--status-consider);box-shadow:inset 0 0 0 1px var(--status-consider-bar)}
+.dot.registered,.dot.going{background:var(--status-go)}
+.dot.not_going{background:var(--status-no)}
+.list-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.list-head h2{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.list-head .n,.past-block > summary .n{font-size:13px;font-weight:700;color:var(--ink-2);background:var(--band);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.list-head .asof{font-size:13px;color:var(--ink-2);margin-left:auto}
+.past-block{margin-top:22px;border:1px dashed #D5D9CC;border-radius:12px;background:#FCFCFA}
+.past-block > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:800;font-size:16px;color:var(--ink-2)}
+.past-block > summary::-webkit-details-marker,.past-block > summary::marker{display:none;content:""}
+.past-block > summary .t{flex:1}
+.past-block[open] > summary{border-bottom:1px dashed #D5D9CC}
+.past-block .cards{padding:14px}
+.past-block .card{opacity:.82}
+.card.day-hit{box-shadow:0 0 0 3px var(--accent)}
+@media(min-width:900px){
+  .split{grid-template-columns:350px minmax(0,1fr);gap:26px}
+  .split-cal{position:sticky;top:100px}
+}
+@media(max-width:899px){
+  .split-cal .cal .cell{aspect-ratio:auto;min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -1100,6 +1145,8 @@ details[open] > summary > .chev::before{content:"▾"}
   var MONTH_EN = ["","January","February","March","April","May","June","July","August","September","October","November","December"];
   var MONTH_ZH = {"2026-11":"2026年11月 · November 2026","2026-12":"2026年12月 · December 2026","2027-01":"2027年1月 · January 2027","2027-02":"2027年2月 · February 2027"};
   var lastData = null;
+  var calMonth = null;      // month shown in the left calendar (YYYY-MM); defaults to the current month
+  var selectedDay = null;   // day clicked in the left calendar (YYYY-MM-DD)
   var folds = loadFolds();
 
   function loadFolds(){
@@ -1291,31 +1338,81 @@ details[open] > summary > .chev::before{content:"▾"}
       return;
     }
 
-    var months = [];
-    var byMonth = {};
-    filtered.forEach(function(ev){
-      var keys = {};
-      eventDays(ev).forEach(function(d){keys[d.slice(0,7)]=true;});
-      Object.keys(keys).forEach(function(m){
-        if(!byMonth[m]){byMonth[m]=[];months.push(m);}
-        byMonth[m].push(ev);
-      });
+    // Split view: one compact calendar (left, opens on the current month) and one line-item list (right).
+    // The list "rotates" with today (Asia/Shanghai): events from today on come first; events that ended
+    // before today go into a collapsed "已过去 · Past" block at the end of the list.
+    if(!calMonth) calMonth = TODAY.slice(0,7);
+    var upcoming = [], past = [];
+    filtered.forEach(function(ev){ (isPastEvent(ev) ? past : upcoming).push(ev); });
+    var dir = sort==="desc" ? -1 : 1;
+    upcoming.sort(function(a,b){
+      var ka=upcomingKey(a), kb=upcomingKey(b);
+      var c = ka<kb ? -1 : ka>kb ? 1 : (a.start<b.start ? -1 : a.start>b.start ? 1 : a.name.localeCompare(b.name,"zh"));
+      return dir*c;
     });
-    months.sort();
-    if(sort==="desc") months.reverse();
+    past.sort(function(a,b){
+      var c = a.start<b.start ? -1 : a.start>b.start ? 1 : a.name.localeCompare(b.name,"zh");
+      return dir*c;
+    });
 
     var usedIds = {};
-    var html = months.map(function(m){
-      var open=isOpen("months", m, true)?" open":"";
-      return '<section class="month-block" id="m-'+m+'"><details data-fold="months" data-fold-id="'+m+'"'+open+'>'+
-        '<summary class="month-sum"><span class="chev" aria-hidden="true"></span><h2>'+escapeHtml(monthTitle(m))+'</h2><span class="n">'+byMonth[m].length+' 场</span></summary>'+
-        monthGrid(m, byMonth[m]) +
-        '<div class="cards">'+byMonth[m].map(function(ev){return cardHtml(ev, usedIds);}).join("")+'</div></details></section>';
-    }).join("");
+    var listHtml;
+    if(upcoming.length){
+      listHtml = '<div class="cards upcoming-cards">'+upcoming.map(function(ev){return cardHtml(ev, usedIds);}).join("")+'</div>';
+    }else{
+      listHtml = '<p class="empty">今天以后没有活动。No upcoming events.</p>';
+    }
+    var pastHtml = "";
+    if(past.length){
+      var pastOpen = isOpen("past","past",false) ? " open" : "";
+      pastHtml = '<details class="past-block" data-fold="past" data-fold-id="past"'+pastOpen+'>'+
+        '<summary><span class="chev" aria-hidden="true"></span><span class="t">已过去 · Past</span><span class="n">'+past.length+' 场</span></summary>'+
+        '<div class="cards past-cards">'+past.map(function(ev){return cardHtml(ev, usedIds);}).join("")+'</div></details>';
+    }
+    var html = '<div class="split">'+
+      '<aside class="split-cal" aria-label="日历 Calendar">'+
+        '<div class="cal-panel">'+
+          '<div class="cal-nav">'+
+            '<button type="button" data-cal-step="-1" aria-label="上个月 Previous month">‹</button>'+
+            '<h2>'+escapeHtml(monthTitle(calMonth))+'</h2>'+
+            '<button type="button" data-cal-step="1" aria-label="下个月 Next month">›</button>'+
+          '</div>'+
+          compactGrid(calMonth, filtered)+
+          '<button type="button" class="cal-today-btn" data-cal-today>回到今天 · Today</button>'+
+          '<p class="cal-hint">点某一天 → 右侧定位当天条目<br>Click a day to find it in the list</p>'+
+        '</div>'+
+      '</aside>'+
+      '<div class="split-list">'+
+        '<div class="list-head"><h2>今天及以后 · Today &amp; upcoming</h2><span class="n">'+upcoming.length+' 场</span>'+
+          '<span class="asof">今天 Today '+escapeHtml(TODAY)+'（北京时间）</span></div>'+
+        listHtml + pastHtml +
+      '</div>'+
+    '</div>';
     $("radar").innerHTML = html;
+    applyDaySelection();
   }
 
-  function monthGrid(ym, evs){
+  function sortedDays(ev){
+    return eventDays(ev).slice().sort();
+  }
+  function isPastEvent(ev){
+    var d=sortedDays(ev);
+    return d.length ? d[d.length-1] < TODAY : ev.end < TODAY;
+  }
+  // Upcoming events are ordered by their next session on/after today (an ongoing multi-day event counts as today).
+  function upcomingKey(ev){
+    var d=sortedDays(ev);
+    for(var i=0;i<d.length;i++){ if(d[i]>=TODAY) return d[i]; }
+    return ev.start;
+  }
+  function shiftMonth(ym, step){
+    var p=ym.split("-"), y=+p[0], m=+p[1]+step;
+    while(m>12){m-=12;y++;}
+    while(m<1){m+=12;y--;}
+    return y+"-"+pad(m);
+  }
+
+  function compactGrid(ym, evs){
     var parts=ym.split("-"), year=+parts[0], month=+parts[1];
     var first=new Date(year,month-1,1);
     var startPad=(first.getDay()+6)%7;
@@ -1327,17 +1424,22 @@ details[open] > summary > .chev::before{content:"▾"}
         (byDay[d]=byDay[d]||[]).push(ev);
       });
     });
-    var cells='<div class="wd">'+WEEKDAYS.join('</div><div class="wd">')+'</div>';
+    var cells=WEEKDAYS.map(function(w){
+      return '<div class="wd" title="'+escapeHtml(w)+'">'+escapeHtml(w.split(" ")[0])+'</div>';
+    }).join("");
     for(var i=0;i<startPad;i++) cells+='<div class="cell empty"></div>';
     for(var day=1;day<=daysIn;day++){
       var ds=ym+"-"+pad(day);
-      var cls="cell"+(ds===TODAY?" today":"");
-      var evHtml=(byDay[ds]||[]).map(function(ev){
-        return '<a class="chip-ev '+escapeHtml(ev.status||"watching")+'" href="#'+escapeHtml(ev.id)+'" title="'+escapeHtml(ev.name)+'">'+escapeHtml(shortName(ev))+'</a>';
+      var dayEvs=byDay[ds]||[];
+      var cls="cell cal-day"+(ds===TODAY?" today":"")+(ds<TODAY?" past-day":"");
+      var dots=dayEvs.map(function(ev){
+        return '<span class="dot '+escapeHtml(ev.status||"watching")+'"></span>';
       }).join("");
-      cells+='<div class="'+cls+'"><div class="num">'+day+'</div>'+evHtml+'</div>';
+      var label=ds+(dayEvs.length ? "："+dayEvs.map(function(ev){return ev.name;}).join("、") : "");
+      cells+='<div class="'+cls+'" data-day="'+ds+'" role="button" tabindex="0" aria-label="'+escapeHtml(label)+'" title="'+escapeHtml(label)+'">'+
+        '<div class="num">'+day+'</div>'+(dots?'<div class="dots">'+dots+'</div>':'')+'</div>';
     }
-    return '<div class="cal">'+cells+'</div>';
+    return '<div class="cal compact-cal">'+cells+'</div>';
   }
 
   function cardHtml(ev, usedIds){
@@ -1351,7 +1453,7 @@ details[open] > summary > .chev::before{content:"▾"}
       idAttr=' id="'+escapeHtml(ev.id)+'"';
     }
     var open=isOpen("events", ev.id, false)?" open":"";
-    return '<details class="card '+st+'"'+idAttr+' data-fold="events" data-fold-id="'+escapeHtml(ev.id)+'"'+open+'>'+
+    return '<details class="card '+st+'"'+idAttr+' data-fold="events" data-fold-id="'+escapeHtml(ev.id)+'" data-days="'+escapeHtml(sortedDays(ev).join(","))+'"'+open+'>'+
       '<summary class="card-summary"><span class="chev" aria-hidden="true"></span>'+
       '<span class="badge '+st+'">'+escapeHtml(ev.status_zh||STATUS_ZH[st]||st)+' / '+escapeHtml(STATUS_EN[st]||st)+'</span>'+
       '<span class="sum-date">'+escapeHtml(compactDateLabel(ev))+'</span>'+
@@ -1370,6 +1472,37 @@ details[open] > summary > .chev::before{content:"▾"}
       '<p class="why">'+escapeHtml(ev.why||"")+'</p>'+
       '<p class="src">来源 Source: '+escapeHtml(ev.source||"")+' · 本条更新 Record updated: '+escapeHtml(ev.updated||"")+'</p>'+
       '</div></details>';
+  }
+
+  function prefersReducedMotion(){
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function openPastIfInside(el){
+    var past = el && el.closest ? el.closest("details.past-block") : null;
+    if(past && !past.open) past.open = true;
+  }
+  function cardsOnDay(ds){
+    return Array.prototype.filter.call(document.querySelectorAll("#radar details.card[data-days]"), function(c){
+      return (c.getAttribute("data-days")||"").split(",").indexOf(ds) >= 0;
+    });
+  }
+  function applyDaySelection(){
+    document.querySelectorAll("#radar .cal-day.selected").forEach(function(c){ c.classList.remove("selected"); c.removeAttribute("aria-pressed"); });
+    document.querySelectorAll("#radar details.card.day-hit").forEach(function(c){ c.classList.remove("day-hit"); });
+    if(!selectedDay) return;
+    var cell = document.querySelector('#radar .cal-day[data-day="'+selectedDay+'"]');
+    if(cell){ cell.classList.add("selected"); cell.setAttribute("aria-pressed","true"); }
+    cardsOnDay(selectedDay).forEach(function(c){ openPastIfInside(c); c.classList.add("day-hit"); });
+  }
+  function selectDay(ds, scroll){
+    selectedDay = ds;
+    applyDaySelection();
+    if(!scroll) return;
+    var cards = cardsOnDay(ds);
+    if(!cards.length) return;
+    // Prefer an upcoming card when the day has both.
+    var target = cards.filter(function(c){ return !c.closest("details.past-block"); })[0] || cards[0];
+    target.scrollIntoView({behavior: prefersReducedMotion()?"auto":"smooth", block:"center"});
   }
 
   function findCard(id){
@@ -1395,11 +1528,7 @@ details[open] > summary > .chev::before{content:"▾"}
     }
     var card = findCard(id);
     if(!card) return;
-    var month = card.closest("details[data-fold='months']");
-    if(month && !month.open){
-      month.open=true;
-      setOpen("months", month.getAttribute("data-fold-id"), true);
-    }
+    openPastIfInside(card);
     if(card.tagName==="DETAILS" && !card.open){
       card.open=true;
       setOpen("events", card.getAttribute("data-fold-id")||id, true);
@@ -1432,6 +1561,30 @@ details[open] > summary > .chev::before{content:"▾"}
     render(data);
     $("filter-status").addEventListener("change", function(){render(data);});
     $("sort-date").addEventListener("change", function(){render(data);});
+    $("radar").addEventListener("click", function(e){
+      var t = e.target;
+      if(!t || !t.closest) return;
+      var step = t.closest("[data-cal-step]");
+      if(step){
+        calMonth = shiftMonth(calMonth || TODAY.slice(0,7), parseInt(step.getAttribute("data-cal-step"),10) || 0);
+        render(lastData);
+        return;
+      }
+      if(t.closest("[data-cal-today]")){
+        calMonth = TODAY.slice(0,7);
+        render(lastData);
+        return;
+      }
+      var cell = t.closest(".cal-day[data-day]");
+      if(cell) selectDay(cell.getAttribute("data-day"), true);
+    });
+    $("radar").addEventListener("keydown", function(e){
+      if(e.key!=="Enter" && e.key!==" ") return;
+      var cell = e.target && e.target.closest ? e.target.closest(".cal-day[data-day]") : null;
+      if(!cell) return;
+      e.preventDefault();
+      selectDay(cell.getAttribute("data-day"), true);
+    });
     $("fold-expand").addEventListener("click", function(){setAllFolds(true);});
     $("fold-collapse").addEventListener("click", function(){setAllFolds(false);});
     document.addEventListener("toggle", function(e){
