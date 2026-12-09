@@ -67,6 +67,18 @@ JG 2026-12-09 09:10: the calendar was too small and should be the main element (
 - **One month per page**: `‹ ›` flip months, **回到今天 · Today** returns to the current month, and on touch devices swiping left/right on the calendar flips to the next/previous month (vertical swipes still scroll the page). Opens on the current month with today outlined.
 - **The list is a wheel**: on desktop the right column is its own vertical scroll area, fixed to the viewport height (`100dvh − header − 24px`), with a slim vertical slider on its right edge that follows and controls the scroll. It stays rotated from today, with 已过去 · Past collapsed at the end; its scroll position is kept when the month is flipped. Clicking a day highlights that day's cards and scrolls the list (not the page) to them. On phones the list sits below the calendar and scrolls with the page.
 
+### List synced to the displayed month; Sunday-first calendar (2026-12-09d)
+
+JG 2026-12-09 09:18–09:20: the right-hand list did not follow the month (January on the calendar, December in the list); November items showed in the January view; the week should start on Sunday; weekday cells should be a bit darker.
+
+- **Strict month sync**: when the calendar shows month M, the right list contains only events whose own dates (including `dates` sessions) overlap M. The list heading is that month, e.g. "2027年1月 · January 2027", with the count of that month's events.
+- **Current month**: the list starts from today; events of that month whose days are all before today go into a collapsed **本月已过去 · Earlier this month** block at the end. Other months (past or future) list their events normally, with no Past block.
+- Flipping months with `‹ ›`, swiping, or **回到今天 · Today** updates the list immediately and scrolls it to the top. A month with no events shows **本月暂无活动 · No events this month**.
+- Multi-month events appear in each month they overlap. Status filter and sort apply within the displayed month. Day-click highlighting works within the month's list.
+- Overview links (`#id`) flip the calendar to the month of the overview column that was clicked (otherwise the current month if the event overlaps it, otherwise its next month) and then open and highlight the card.
+- **Week layout**: Sunday is the first column, Saturday the last (日 一 二 三 四 五 六). Mon–Fri cells have a slightly darker base (`#EEF0E8`); Saturday and Sunday stay white.
+- **Record date on cards**: the "本条更新 Record updated" line is now a small grey **收录 Added/updated: M/D** line under 来源 Source, so it is not mistaken for the event date.
+
 ## How to add or update an event
 
 1. Edit `events.json` only after you have a verified `start` (and `end`) date from a source (official page, organizer email, or a teammate's researched note that cites a source).
