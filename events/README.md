@@ -37,14 +37,26 @@ Month blocks in the overview and each event card can be folded independently (�
 
 ## Split view: calendar left, list right (2026-12-09)
 
-Below the toolbar, status counts and deadlines, the detail area is a **split view** (JG asked for this on 2026-12-09):
+The detail area is a **split view** (JG asked for this on 2026-12-09):
 
 - **Left: one compact calendar**, about 350px wide, horizontally compressed. Events show as small status-colored dots (names are in the day's tooltip). `‹ ›` change the month; **回到今天 · Today** returns to the current month. The calendar opens on the **current month** with **today** outlined in blue. On desktop (≥900px) the calendar is sticky while the list scrolls.
 - **Right: one line-item list** of the same event cards as before (same ids, badges, colors, folding). The list **rotates with time**: it starts at today, so events from today on come first (ordered by their next session on/after today). Events whose last day is before today go into a collapsed **已过去 · Past** `<details>` block at the end of the list. "Today" is the viewer's date in Asia/Shanghai, computed in the browser on load.
 - **Clicking a day** in the calendar selects it and scrolls to / highlights that day's cards on the right (opening the Past block if they are there). Clicking an overview item still jumps to its card.
 - **Below 900px** (phones) the two stack: calendar first, list second, both full width.
 - The **排序 Sort** control still applies: ascending (default) keeps today-first; descending reverses the order inside the upcoming list and inside the Past block, but Past always stays at the end.
-- The three-month overview above and the no-script `#events-plain` list are unchanged in content and stay chronological.
+- The no-script `#events-plain` list is unchanged in content and stays chronological.
+
+### Split view at the top (2026-12-09b)
+
+JG said the list must not sit at the bottom, so the page order is now:
+
+1. Site header.
+2. A compact filter/status row (状态 Status + 排序 Sort selects, status count chips). On phones the labels sit inline with the selects and the chips wrap.
+3. **The split view** (calendar left, list right; stacked on phones). At 1280px it starts about 220px from the top; at 390px the calendar starts about 240px down.
+4. Below the split, one collapsed `<details id="more-info">` **更多信息 · More info** holding the page intro/hero (title, disclaimer, legend, last-updated, entry count), the **三个月总览** three-month overview and the **即将到来的截止日期** deadlines box. It is closed by default.
+5. The no-script `#events-plain` list (hidden when JS runs).
+
+Overview items still link to `#<event-id>` cards in the split list above (they scroll up to the card and open it, including cards inside Past). Also fixed: a stray nested `<li><li>` in the static December overview and the matching missing `<li>` before the 12/28 Pickleball Neon item (markup only, no data change).
 
 ## How to add or update an event
 
